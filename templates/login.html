@@ -3,26 +3,19 @@
 {% block title %}Account Login — Bloodline Connect{% endblock %}
 
 {% block content %}
-<div class="card-container" style="max-width: 480px;">
+<div class="card-container auth-card">
   <div class="glass-card">
-    <div class="card-header" style="text-align: center;">
-      <div class="drop-icon" style="margin: 0 auto 16px;">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-          <polyline points="10 17 15 12 10 7"></polyline>
-          <line x1="15" y1="12" x2="3" y2="12"></line>
-        </svg>
-      </div>
+    <div class="card-header card-header-centered">
       <div class="eyebrow">Portal Authentication</div>
       <h1>Sign In to Bloodline</h1>
       <p>Access your administrator dashboard or donor account</p>
     </div>
 
-    <form action="{{ url_for('login') }}{% if request.args.get('next') %}?next={{ request.args.get('next') }}{% endif %}" method="POST" class="styled-form">
+    <form action="{{ url_for('login', next=request.args.get('next')) if request.args.get('next') else url_for('login') }}" method="POST" class="styled-form">{{ csrf_field() }}
       <div class="field-group">
         <label for="username">Username or Phone Number</label>
-        <input type="text" id="username" name="username" placeholder="e.g. admin or 9812345678" required autofocus>
-        <span class="hint">Admins enter username; Donors enter registered phone number.</span>
+        <input type="text" id="username" name="username" value="{{ username or '' }}" placeholder="e.g. admin or 9812345678" required autofocus>
+        <span class="hint">Admins enter username; Donors enter registered 10-digit phone number.</span>
       </div>
 
       <div class="field-group">
@@ -39,14 +32,18 @@
         Sign In
       </button>
 
-      <div style="text-align: center; margin-top: 24px; font-size: 0.88rem; color: var(--text-muted);">
-        Don't have an account yet? 
-        <a href="{{ url_for('register') }}" style="color: var(--accent); text-decoration: none; font-weight: 600;">Register Here</a>
+      <div class="auth-switch">
+        Don't have an account yet?
+        <a href="{{ url_for('register') }}">Register as a Donor</a>
       </div>
 
-      <p style="margin-top: 20px; text-align: center; font-size: 0.8rem; color: var(--text-muted);">
-        Seeded demo passwords are configured through environment variables.
-      </p>
+      {% if demo_mode %}
+      <div class="info-banner">
+        <strong>Demo Mode Credentials (Test Database Only):</strong><br>
+        Admin Username: <code>admin</code> | Password: <code>admin123</code><br>
+        Donor Phone: <code>9812345678</code> | Password: <code>donor123</code>
+      </div>
+      {% endif %}
     </form>
   </div>
 </div>

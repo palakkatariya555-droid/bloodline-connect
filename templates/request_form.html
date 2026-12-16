@@ -1,103 +1,106 @@
 {% extends "base.html" %}
 
-{% block title %}Submit Blood Request | Bloodline Connect{% endblock %}
+{% block title %}{{ 'Edit Blood Request' if blood_req else 'Submit Blood Request' }} | Bloodline Connect{% endblock %}
 
 {% block content %}
-<div class="card-container" style="max-width: 650px;">
+<div class="card-container narrow">
   <div class="glass-card">
     <div class="card-header">
-      <div class="drop-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"></path></svg>
-      </div>
-      <p class="eyebrow">Blood Donation Management System</p>
-      <h1>Blood Request</h1>
-      <p>Submit emergency blood requests to link with donors across blood banks.</p>
+      <p class="eyebrow">Hospital Requests</p>
+      <h1>{{ 'Edit Blood Request: ' ~ blood_req.request_id if blood_req else 'Blood Request' }}</h1>
+      <p>{{ 'Update patient, hospital, unit count, urgency, or status details.' if blood_req else 'Submit a hospital blood request for coordination.' }}</p>
     </div>
 
-    <form class="styled-form" action="{{ url_for('request_page') }}" method="POST">
+    {% set fd = form_data if form_data else {} %}
+    <form class="styled-form" action="{{ url_for('edit_request', request_id=blood_req.request_id) if blood_req else url_for('request_page') }}" method="POST">{{ csrf_field() }}
       <div class="form-grid">
         <div class="field-group">
-          <label for="requestId">Request ID (Auto-Generated)</label>
-          <input type="text" id="requestId" name="requestId" value="{{ suggested_id }}" placeholder="e.g. REQ-1234">
-          <p class="hint">Auto-generated. You may customize if needed.</p>
+          <label for="requestId">Request ID</label>
+          <input type="text" id="requestId" name="requestId" value="{{ blood_req.request_id if blood_req else fd.get('requestId', suggested_id) }}" {% if blood_req %}readonly{% endif %} placeholder="e.g. REQ-1234">
+          <p class="hint">{{ 'Request ID cannot be changed.' if blood_req else 'Auto-generated. You may customize if needed.' }}</p>
         </div>
         <div class="field-group">
           <label for="patientName">Patient Name</label>
-          <input type="text" id="patientName" name="patientName" placeholder="e.g. Rajesh Patil" required>
+          <input type="text" id="patientName" name="patientName" value="{{ fd.get('patientName', blood_req.patient_name if blood_req else '') }}" placeholder="e.g. Rajesh Patil" required>
         </div>
       </div>
 
       <div class="form-grid">
         <div class="field-group">
           <label for="bloodGroup">Blood Group</label>
+          {% set selected_bg = fd.get('bloodGroup', blood_req.blood_group if blood_req else 'O+') %}
           <select id="bloodGroup" name="bloodGroup" required>
-            <option value="A+">A+</option>
-            <option value="A-">A-</option>
-            <option value="B+">B+</option>
-            <option value="B-">B-</option>
-            <option value="AB+">AB+</option>
-            <option value="AB-">AB-</option>
-            <option value="O+" selected>O+</option>
-            <option value="O-">O-</option>
+            {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+              <option value="{{ bg }}" {% if selected_bg == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
           </select>
         </div>
         <div class="field-group">
           <label for="units">Units Required</label>
-          <input type="number" id="units" name="units" placeholder="e.g. 2" min="1" max="20" value="1" required>
+          <input type="number" id="units" name="units" placeholder="e.g. 2" min="1" max="20" value="{{ fd.get('units', blood_req.units_required if blood_req else '1') }}" required>
         </div>
       </div>
 
       <div class="form-grid">
         <div class="field-group">
           <label for="hospitalName">Hospital Name</label>
-          <input type="text" id="hospitalName" name="hospitalName" placeholder="e.g. Ruby Hall Clinic" required>
+          <input type="text" id="hospitalName" name="hospitalName" value="{{ fd.get('hospitalName', blood_req.hospital_name if blood_req else '') }}" placeholder="e.g. Ruby Hall Clinic" required>
         </div>
         <div class="field-group">
           <label for="city">City</label>
-          <input type="text" id="city" name="city" placeholder="e.g. Pune" required>
+          <input type="text" id="city" name="city" value="{{ fd.get('city', blood_req.city if blood_req else '') }}" placeholder="e.g. Pune" required>
         </div>
       </div>
 
       <div class="form-grid">
         <div class="field-group">
           <label for="contactNo">Contact Number</label>
-          <input type="tel" id="contactNo" name="contactNo" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+          <input type="tel" id="contactNo" name="contactNo" value="{{ fd.get('contactNo', blood_req.contact_no if blood_req else '') }}" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
         </div>
         <div class="field-group">
           <label for="requestDate">Request Date</label>
-          <input type="date" id="requestDate" name="requestDate" value="{{ today_date }}" required>
+          <input type="date" id="requestDate" name="requestDate" value="{{ fd.get('requestDate', today_date) }}" required>
         </div>
       </div>
 
       <div class="field-group full-width">
         <label>Urgency Level</label>
+        {% set selected_urg = fd.get('urgency', blood_req.urgency if blood_req else 'normal') %}
         <div class="radio-options">
           <div class="radio-btn">
-            <input type="radio" id="urg-critical" name="urgency" value="critical">
-            <label for="urg-critical" style="color: var(--danger);">Critical</label>
+            <input type="radio" id="urg-critical" name="urgency" value="critical" {% if selected_urg == 'critical' %}checked{% endif %}>
+            <label for="urg-critical">Critical</label>
           </div>
           <div class="radio-btn">
-            <input type="radio" id="urg-high" name="urgency" value="high">
-            <label for="urg-high" style="color: var(--warning);">High</label>
+            <input type="radio" id="urg-high" name="urgency" value="high" {% if selected_urg == 'high' %}checked{% endif %}>
+            <label for="urg-high">High</label>
           </div>
           <div class="radio-btn">
-            <input type="radio" id="urg-normal" name="urgency" value="normal" checked>
+            <input type="radio" id="urg-normal" name="urgency" value="normal" {% if selected_urg == 'normal' %}checked{% endif %}>
             <label for="urg-normal">Normal</label>
           </div>
         </div>
       </div>
 
+      {% if blood_req %}
       <div class="field-group full-width">
-        <label for="status">Initial Status</label>
+        <label for="status">Request Status</label>
+        {% set selected_status = fd.get('status', blood_req.status) %}
         <select id="status" name="status" required>
-          <option value="pending" selected>Pending</option>
-          <option value="in-progress">In Progress</option>
-          <option value="fulfilled">Fulfilled</option>
-          <option value="cancelled">Cancelled</option>
+          <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option>
+          <option value="in-progress" {% if selected_status == 'in-progress' %}selected{% endif %}>In Progress</option>
+          <option value="fulfilled" {% if selected_status == 'fulfilled' %}selected{% endif %}>Fulfilled</option>
+          <option value="cancelled" {% if selected_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
         </select>
       </div>
+      {% endif %}
 
-      <button type="submit" class="btn-primary">Submit Blood Request</button>
+      <div class="row-actions mt-sm">
+        <button type="submit" class="btn-primary flex-1">{{ 'Save Request Changes' if blood_req else 'Submit Blood Request' }}</button>
+        {% if blood_req %}
+        <a href="{{ url_for('request_list') }}" class="btn-secondary">Cancel</a>
+        {% endif %}
+      </div>
     </form>
   </div>
 </div>

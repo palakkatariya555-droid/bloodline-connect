@@ -1,65 +1,60 @@
 {% extends "base.html" %}
 
-{% block title %}Register Donor | Bloodline Connect{% endblock %}
+{% block title %}{{ 'Edit Donor' if donor else 'Register Donor' }} | Bloodline Connect{% endblock %}
 
 {% block content %}
-<div class="card-container" style="max-width: 650px;">
+<div class="card-container narrow">
   <div class="glass-card">
     <div class="card-header">
-      <div class="drop-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-      </div>
-      <p class="eyebrow">Blood Donation Management System</p>
-      <h1>Donor Registration</h1>
-      <p>Register a donor for lifetime donation tracking and emergency matching.</p>
+      <p class="eyebrow">Donor Registry</p>
+      <h1>{{ 'Edit Donor: ' ~ donor.donor_id if donor else 'Donor Registration' }}</h1>
+      <p>{{ 'Update donor contact details, blood group, or availability status.' if donor else 'Register a donor for donation history tracking and coordination.' }}</p>
     </div>
 
-    <form class="styled-form" action="{{ url_for('donor_page') }}" method="POST">
+    {% set fd = form_data if form_data else {} %}
+    <form class="styled-form" action="{{ url_for('edit_donor', donor_id=donor.donor_id) if donor else url_for('donor_page') }}" method="POST">{{ csrf_field() }}
       <div class="form-grid">
         <div class="field-group">
-          <label for="donorId">Donor ID (Auto-Generated)</label>
-          <input type="text" id="donorId" name="donorId" value="{{ suggested_id }}" placeholder="e.g. DNR-1234">
-          <p class="hint">Auto-generated. You may customize if needed.</p>
+          <label for="donorId">Donor ID</label>
+          <input type="text" id="donorId" name="donorId" value="{{ donor.donor_id if donor else fd.get('donorId', suggested_id) }}" {% if donor %}readonly{% endif %} placeholder="e.g. DNR-1234">
+          <p class="hint">{{ 'Donor ID cannot be changed.' if donor else 'Auto-generated. You may customize if needed.' }}</p>
         </div>
         <div class="field-group">
           <label for="name">Full Name</label>
-          <input type="text" id="name" name="name" placeholder="e.g. Priya Sharma" required>
+          <input type="text" id="name" name="name" value="{{ fd.get('name', donor.name if donor else '') }}" placeholder="e.g. Priya Sharma" required>
         </div>
       </div>
 
       <div class="form-grid">
         <div class="field-group">
           <label for="age">Age</label>
-          <input type="number" id="age" name="age" placeholder="18 - 65" min="18" max="65" value="25" required>
+          <input type="number" id="age" name="age" placeholder="18 - 65" min="18" max="65" value="{{ fd.get('age', donor.age if donor else '25') }}" required>
         </div>
         <div class="field-group">
           <label for="bloodGroup">Blood Group</label>
+          {% set selected_bg = fd.get('bloodGroup', donor.blood_group if donor else 'O+') %}
           <select id="bloodGroup" name="bloodGroup" required>
-            <option value="A+">A+</option>
-            <option value="A-">A-</option>
-            <option value="B+">B+</option>
-            <option value="B-">B-</option>
-            <option value="AB+">AB+</option>
-            <option value="AB-">AB-</option>
-            <option value="O+" selected>O+</option>
-            <option value="O-">O-</option>
+            {% for bg in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+              <option value="{{ bg }}" {% if selected_bg == bg %}selected{% endif %}>{{ bg }}</option>
+            {% endfor %}
           </select>
         </div>
       </div>
 
       <div class="field-group full-width">
         <label>Gender</label>
+        {% set selected_gender = fd.get('gender', donor.gender if donor else 'male') %}
         <div class="radio-options">
           <div class="radio-btn">
-            <input type="radio" id="g-male" name="gender" value="male" checked>
+            <input type="radio" id="g-male" name="gender" value="male" {% if selected_gender == 'male' %}checked{% endif %}>
             <label for="g-male">Male</label>
           </div>
           <div class="radio-btn">
-            <input type="radio" id="g-female" name="gender" value="female">
+            <input type="radio" id="g-female" name="gender" value="female" {% if selected_gender == 'female' %}checked{% endif %}>
             <label for="g-female">Female</label>
           </div>
           <div class="radio-btn">
-            <input type="radio" id="g-other" name="gender" value="other">
+            <input type="radio" id="g-other" name="gender" value="other" {% if selected_gender == 'other' %}checked{% endif %}>
             <label for="g-other">Other</label>
           </div>
         </div>
@@ -68,36 +63,48 @@
       <div class="form-grid">
         <div class="field-group">
           <label for="phone">Phone Number</label>
-          <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+          <input type="tel" id="phone" name="phone" value="{{ fd.get('phone', donor.phone_no if donor else '') }}" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
         </div>
         <div class="field-group">
+          <label for="email">Email (optional)</label>
+          <input type="email" id="email" name="email" value="{{ fd.get('email', donor.email if donor and donor.email else '') }}" placeholder="donor@example.com">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group">
           <label for="city">City</label>
-          <input type="text" id="city" name="city" placeholder="e.g. Pune" required>
+          <input type="text" id="city" name="city" value="{{ fd.get('city', donor.city if donor else '') }}" placeholder="e.g. Pune" required>
+        </div>
+        <div class="field-group">
+          <label for="availability">Availability</label>
+          {% set selected_avail = fd.get('availability', donor.availability if donor else 'available') %}
+          <select id="availability" name="availability" required>
+            <option value="available" {% if selected_avail == 'available' %}selected{% endif %}>Available</option>
+            <option value="unavailable" {% if selected_avail == 'unavailable' %}selected{% endif %}>Not Available</option>
+          </select>
         </div>
       </div>
 
       <div class="form-grid">
         <div class="field-group">
           <label for="lastDonation">Last Donation Date</label>
-          <input type="date" id="lastDonation" name="lastDonation">
+          <input type="date" id="lastDonation" name="lastDonation" value="{{ fd.get('lastDonation', donor.last_donation_date.strftime('%Y-%m-%d') if donor and donor.last_donation_date else '') }}">
           <p class="hint">Leave blank if first-time donor.</p>
         </div>
         <div class="field-group">
-          <label for="availability">Availability</label>
-          <select id="availability" name="availability" required>
-            <option value="available" selected>Available</option>
-            <option value="unavailable">Not Available</option>
-          </select>
+          <label for="password">{{ 'New Password (optional)' if donor else 'Account Password' }}</label>
+          <input type="password" id="password" name="password" placeholder="{{ 'Leave blank to keep existing password' if donor else 'Create password for donor login' }}" minlength="12" autocomplete="new-password" {% if not donor %}required{% endif %}>
+          <p class="hint">{{ 'Minimum 12 characters if resetting password.' if donor else 'Use at least 12 characters.' }}</p>
         </div>
       </div>
 
-      <div class="field-group full-width">
-        <label for="password">Account Password (Optional)</label>
-        <input type="password" id="password" name="password" placeholder="Create password for donor login">
-        <p class="hint">Leave blank to use the configured fallback only for local development.</p>
+      <div class="row-actions mt-sm">
+        <button type="submit" class="btn-primary flex-1">{{ 'Save Donor Changes' if donor else 'Register Donor' }}</button>
+        {% if donor %}
+        <a href="{{ url_for('donor_list') }}" class="btn-secondary">Cancel</a>
+        {% endif %}
       </div>
-
-      <button type="submit" class="btn-primary">Register Donor</button>
     </form>
   </div>
 </div>

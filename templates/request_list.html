@@ -5,30 +5,28 @@
 {% block content %}
 <div class="card-container">
   <div class="glass-card">
-    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+    <div class="card-header card-header-row">
       <div>
         <p class="eyebrow">Medical Requests</p>
         <h1>Blood Requests</h1>
-        <p>Active and past hospital blood requests queued for donor fulfillment.</p>
+        <p>Hospital blood requests and explicit staff-managed status transitions.</p>
       </div>
-      <a href="{{ url_for('request_page') }}" class="btn-primary" style="width: auto; padding: 12px 24px; margin: 0;">
-        + New Request
-      </a>
+      <a href="{{ url_for('request_page') }}" class="btn-primary">+ New Request</a>
     </div>
 
     <!-- Filter Bar -->
-    <div style="padding: 20px 40px 0;">
-      <form method="GET" action="{{ url_for('request_list') }}" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; background: rgba(255,255,255,0.03); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
-        <input type="text" name="search" placeholder="Search patient or hospital..." value="{{ request.args.get('search', '') }}" style="flex: 2; min-width: 180px; padding: 10px 14px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: #fff; border-radius: 6px;">
+    <div class="filter-wrap">
+      <form method="GET" action="{{ url_for('request_list') }}" class="filter-form">
+        <input type="text" name="search" class="search-input" placeholder="Search patient, hospital, or ID..." value="{{ request.args.get('search', '') }}">
 
-        <select name="blood_group" style="flex: 1; min-width: 110px; padding: 10px 14px; background: #1a161b; border: 1px solid var(--glass-border); color: #fff; border-radius: 6px;">
+        <select name="blood_group" aria-label="Filter by blood group">
           <option value="">All Groups</option>
           {% for bg in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] %}
             <option value="{{ bg }}" {% if request.args.get('blood_group') == bg %}selected{% endif %}>{{ bg }}</option>
           {% endfor %}
         </select>
 
-        <select name="status" style="flex: 1; min-width: 120px; padding: 10px 14px; background: #1a161b; border: 1px solid var(--glass-border); color: #fff; border-radius: 6px;">
+        <select name="status" aria-label="Filter by status">
           <option value="">All Statuses</option>
           <option value="pending" {% if request.args.get('status') == 'pending' %}selected{% endif %}>Pending</option>
           <option value="in-progress" {% if request.args.get('status') == 'in-progress' %}selected{% endif %}>In Progress</option>
@@ -36,16 +34,16 @@
           <option value="cancelled" {% if request.args.get('status') == 'cancelled' %}selected{% endif %}>Cancelled</option>
         </select>
 
-        <select name="urgency" style="flex: 1; min-width: 120px; padding: 10px 14px; background: #1a161b; border: 1px solid var(--glass-border); color: #fff; border-radius: 6px;">
+        <select name="urgency" aria-label="Filter by urgency">
           <option value="">All Urgencies</option>
           <option value="critical" {% if request.args.get('urgency') == 'critical' %}selected{% endif %}>Critical</option>
           <option value="high" {% if request.args.get('urgency') == 'high' %}selected{% endif %}>High</option>
           <option value="normal" {% if request.args.get('urgency') == 'normal' %}selected{% endif %}>Normal</option>
         </select>
 
-        <button type="submit" class="btn-primary" style="width: auto; padding: 10px 20px; margin: 0; font-size: 0.85rem;">Filter</button>
-        {% if request.args %}
-          <a href="{{ url_for('request_list') }}" style="color: var(--text-muted); text-decoration: none; font-size: 0.85rem; margin-left: 6px;">Reset</a>
+        <button type="submit" class="btn-primary">Filter</button>
+        {% if request.args.get('search') or request.args.get('blood_group') or request.args.get('status') or request.args.get('urgency') %}
+          <a href="{{ url_for('request_list') }}" class="filter-reset">Reset</a>
         {% endif %}
       </form>
     </div>
@@ -70,29 +68,44 @@
         <tbody>
           {% for req in requests %}
           <tr>
-            <td>{{ req.request_id }}</td>
-            <td><strong>{{ req.patient_name }}</strong></td>
-            <td><span class="status-pill critical" style="font-size: 0.85rem;">{{ req.blood_group }}</span></td>
-            <td><strong>{{ req.units_required }}</strong> unit(s)</td>
-            <td>{{ req.hospital_name }} ({{ req.city }})</td>
-            <td>{{ req.contact_no }}</td>
-            <td>{{ req.request_date }}</td>
-            <td><span class="status-pill {{ req.urgency|lower }}">{{ req.urgency|title }}</span></td>
-            <td>
-              <div style="display: flex; align-items: center; gap: 6px;">
+            <td data-label="Request ID">{{ req.request_id }}</td>
+            <td data-label="Patient"><strong>{{ req.patient_name }}</strong></td>
+            <td data-label="Group"><span class="status-pill critical">{{ req.blood_group }}</span></td>
+            <td data-label="Units"><strong>{{ req.units_required }}</strong> unit(s)</td>
+            <td data-label="Hospital">{{ req.hospital_name }} ({{ req.city }})</td>
+            <td data-label="Contact">{{ req.contact_no }}</td>
+            <td data-label="Date">{{ req.request_date }}</td>
+            <td data-label="Urgency"><span class="status-pill {{ req.urgency|lower }}">{{ req.urgency|title }}</span></td>
+            <td data-label="Status Workflow">
+              <div class="row-actions">
                 <span class="status-pill {{ req.status|lower }}">{{ req.status|title }}</span>
-                {% if req.status != 'fulfilled' %}
-                  <form action="{{ url_for('update_request_status', request_id=req.request_id, new_status='fulfilled') }}" method="POST" style="display:inline;">
-                    <button type="submit" title="Mark Fulfilled" style="background: rgba(16, 185, 129, 0.2); border: 1px solid var(--success); color: var(--success); padding: 2px 6px; border-radius: 4px; cursor: pointer; font-size: 0.75rem;">✓</button>
+                {% if req.status == 'pending' %}
+                  <form action="{{ url_for('update_request_status', request_id=req.request_id, new_status='in-progress') }}" method="POST">{{ csrf_field() }}
+                    <button type="submit" class="btn-sm btn-warning-sm" title="Mark In Progress">Start</button>
+                  </form>
+                {% endif %}
+                {% if req.status in ['pending', 'in-progress'] %}
+                  <form action="{{ url_for('update_request_status', request_id=req.request_id, new_status='fulfilled') }}" method="POST">{{ csrf_field() }}
+                    <button type="submit" class="btn-sm btn-success-sm" title="Mark Fulfilled">Fulfill</button>
+                  </form>
+                  <form action="{{ url_for('update_request_status', request_id=req.request_id, new_status='cancelled') }}" method="POST">{{ csrf_field() }}
+                    <button type="submit" class="btn-sm btn-danger-sm" title="Cancel Request">Cancel</button>
+                  </form>
+                {% elif req.status in ['fulfilled', 'cancelled'] %}
+                  <form action="{{ url_for('update_request_status', request_id=req.request_id, new_status='pending') }}" method="POST">{{ csrf_field() }}
+                    <button type="submit" class="btn-sm" title="Reopen Request">Reopen</button>
                   </form>
                 {% endif %}
               </div>
             </td>
             {% if g.user and g.user.role == 'admin' %}
-            <td>
-              <form action="{{ url_for('delete_request', request_id=req.request_id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete blood request {{ req.request_id }}?');">
-                <button type="submit" class="btn-sm btn-danger-sm" style="border:none; cursor:pointer;">Delete</button>
-              </form>
+            <td data-label="Action">
+              <div class="row-actions">
+                <a href="{{ url_for('edit_request', request_id=req.request_id) }}" class="btn-sm">Edit</a>
+                <form action="{{ url_for('delete_request', request_id=req.request_id) }}" method="POST" onsubmit="return confirm('Delete blood request {{ req.request_id }}?');">{{ csrf_field() }}
+                  <button type="submit" class="btn-sm btn-danger-sm">Delete</button>
+                </form>
+              </div>
             </td>
             {% endif %}
           </tr>
@@ -100,11 +113,9 @@
         </tbody>
       </table>
       {% else %}
-      <div style="text-align: center; padding: 60px 20px;">
-        <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 20px;">No blood requests found matching criteria.</p>
-        <a href="{{ url_for('request_page') }}" class="btn-primary" style="display: inline-flex; width: auto; padding: 12px 28px;">
-          Submit New Request
-        </a>
+      <div class="empty-state">
+        <p>No blood requests found matching criteria.</p>
+        <a href="{{ url_for('request_page') }}" class="btn-primary">Submit New Request</a>
       </div>
       {% endif %}
     </div>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}First-run administrator setup — Bloodline Connect{% endblock %}
+{% block content %}
+<section class="card-container auth-card">
+  <div class="glass-card">
+    <header class="card-header">
+      <p class="eyebrow">One-time setup</p>
+      <h1>Create the first administrator</h1>
+      <p>This setup page closes automatically after the first administrator is created.</p>
+    </header>
+    <form class="styled-form" method="POST" action="{{ url_for('setup') }}">{{ csrf_field() }}
+      <div class="form-grid">
+        <div class="field-group full-width">
+          <label for="name">Full name</label>
+          <input id="name" name="name" value="{{ form_data.get('name', '') if form_data else '' }}" autocomplete="name" required>
+        </div>
+        <div class="field-group">
+          <label for="username">Username</label>
+          <input id="username" name="username" value="{{ form_data.get('username', '') if form_data else '' }}" pattern="[A-Za-z0-9_.-]{3,50}" autocomplete="username" required>
+          <p class="hint">3-50 characters (letters, numbers, _, ., -).</p>
+        </div>
+        <div class="field-group">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" value="{{ form_data.get('phone', '') if form_data else '' }}" pattern="[0-9]{10}" placeholder="10-digit mobile number" autocomplete="tel" required>
+        </div>
+        <div class="field-group full-width">
+          <label for="email">Email (optional)</label>
+          <input id="email" name="email" type="email" value="{{ form_data.get('email', '') if form_data else '' }}" autocomplete="email">
+        </div>
+        <div class="field-group full-width">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" minlength="12" autocomplete="new-password" required>
+          <p class="hint">Use at least 12 characters.</p>
+        </div>
+      </div>
+      <button class="btn-primary" type="submit">Create administrator</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

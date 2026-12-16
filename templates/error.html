@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ code }} {{ title }} — Bloodline Connect{% endblock %}
+
+{% block content %}
+<div class="card-container auth-card">
+  <div class="glass-card">
+    <div class="card-header">
+      <p class="eyebrow">Error {{ code }}</p>
+      <h1>{{ title }}</h1>
+      <p>{{ message }}</p>
+    </div>
+    <div class="styled-form">
+      <a href="{{ url_for('home') }}" class="btn-primary w-full">Return to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

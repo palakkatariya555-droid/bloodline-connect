@@ -1,19 +1,33 @@
 {% extends "base.html" %}
 
-{% block title %}Donation Records | Bloodline Connect{% endblock %}
+{% block title %}Donation History | Bloodline Connect{% endblock %}
 
 {% block content %}
 <div class="card-container">
   <div class="glass-card">
-    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+    <div class="card-header card-header-row">
       <div>
-        <p class="eyebrow">Fulfillment Log</p>
+        <p class="eyebrow">History Log</p>
         <h1>Donation Records</h1>
-        <p>Log of fulfilled blood donations, donor tracking, and blood bank stock additions.</p>
+        <p>Historical log of recorded donor visits. Recording a donation does not automatically update blood stock or fulfil a hospital request.</p>
       </div>
-      <a href="{{ url_for('donation_page') }}" class="btn-primary" style="width: auto; padding: 12px 24px; margin: 0;">
-        + Record New Donation
-      </a>
+      <a href="{{ url_for('donation_page') }}" class="btn-primary">+ Record New Donation</a>
+    </div>
+
+    <div class="filter-wrap">
+      <form method="GET" action="{{ url_for('donation_list') }}" class="filter-form">
+        <input type="text" name="search" class="search-input" placeholder="Search donation ID, donor ID, request ID, or location..." value="{{ request.args.get('search', '') }}">
+        <select name="blood_group" aria-label="Filter by blood group">
+          <option value="">All Blood Groups</option>
+          {% for bg in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] %}
+            <option value="{{ bg }}" {% if request.args.get('blood_group') == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn-primary">Filter</button>
+        {% if request.args.get('search') or request.args.get('blood_group') %}
+          <a href="{{ url_for('donation_list') }}" class="filter-reset">Reset</a>
+        {% endif %}
+      </form>
     </div>
 
     <div class="table-responsive">
@@ -23,8 +37,8 @@
           <tr>
             <th>Donation ID</th>
             <th>Group</th>
-            <th>Donor ID</th>
-            <th>Request ID</th>
+            <th>Donor</th>
+            <th>Associated Request</th>
             <th>Units</th>
             <th>Date</th>
             <th>Location</th>
@@ -35,18 +49,22 @@
         <tbody>
           {% for don in donations %}
           <tr>
-            <td>{{ don.donation_id }}</td>
-            <td><span class="status-pill critical" style="font-size: 0.85rem;">{{ don.blood_group }}</span></td>
-            <td><strong>{{ don.donor_id }}</strong></td>
-            <td><strong>{{ don.request_id }}</strong></td>
-            <td><strong>{{ don.units }}</strong> unit(s)</td>
-            <td>{{ don.donation_date }}</td>
-            <td>{{ don.location }}</td>
-            <td><span style="color: var(--text-muted); font-size: 0.85rem;">{{ don.notes if don.notes else 'N/A' }}</span></td>
+            <td data-label="Donation ID">{{ don.donation_id }}</td>
+            <td data-label="Group"><span class="status-pill critical">{{ don.blood_group }}</span></td>
+            <td data-label="Donor">
+              <span><strong>{{ don.donor.name if don.donor else don.donor_id }}</strong><br><span class="hint">{{ don.donor_id }}</span></span>
+            </td>
+            <td data-label="Associated Request">
+              <span><strong>{{ don.blood_request.patient_name if don.blood_request else don.request_id }}</strong><br><span class="hint">{{ don.request_id }}</span></span>
+            </td>
+            <td data-label="Units"><strong>{{ don.units }}</strong> unit(s)</td>
+            <td data-label="Date">{{ don.donation_date }}</td>
+            <td data-label="Location">{{ don.location }}</td>
+            <td data-label="Notes"><span class="hint">{{ don.notes if don.notes else '—' }}</span></td>
             {% if g.user and g.user.role == 'admin' %}
-            <td>
-              <form action="{{ url_for('delete_donation', donation_id=don.donation_id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete donation record {{ don.donation_id }}?');">
-                <button type="submit" class="btn-sm btn-danger-sm" style="border:none; cursor:pointer;">Delete</button>
+            <td data-label="Action">
+              <form action="{{ url_for('delete_donation', donation_id=don.donation_id) }}" method="POST" onsubmit="return confirm('Delete donation record {{ don.donation_id }}?');">{{ csrf_field() }}
+                <button type="submit" class="btn-sm btn-danger-sm">Delete</button>
               </form>
             </td>
             {% endif %}
@@ -55,11 +73,9 @@
         </tbody>
       </table>
       {% else %}
-      <div style="text-align: center; padding: 60px 20px;">
-        <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 20px;">No donation records logged yet.</p>
-        <a href="{{ url_for('donation_page') }}" class="btn-primary" style="display: inline-flex; width: auto; padding: 12px 28px;">
-          Log First Donation
-        </a>
+      <div class="empty-state">
+        <p>No donation records logged yet.</p>
+        <a href="{{ url_for('donation_page') }}" class="btn-primary">Log First Donation</a>
       </div>
       {% endif %}
     </div>

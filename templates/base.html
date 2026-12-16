@@ -3,82 +3,92 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Bloodline Connect — Blood Donation Management System{% endblock %}</title>
+  <title>{% block title %}Bloodline Connect — Blood Donation Coordination System{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  <link rel="shortcut icon" href="{{ url_for('static', filename='images/background.jpeg') }}" type="image/x-icon">
+  <link rel="icon" href="{{ url_for('static', filename='images/background.jpeg') }}" type="image/jpeg">
 </head>
 <body>
 
-  <!-- Live Animated Background Canvas -->
-  <canvas id="bg-canvas"></canvas>
-  <div class="bg-overlay"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  {% set ep = request.endpoint or '' %}
 
   <!-- Navigation Bar -->
-  <nav class="navbar">
-    <a href="{{ url_for('home') }}" class="nav-brand">
-      <img src="{{ url_for('static', filename='images/background.jpeg') }}" alt="Bloodline Connect Logo">
-      <span>Bloodline Connect</span>
-    </a>
+  <nav class="navbar" id="navbar" aria-label="Primary">
+    <div class="nav-top-row">
+      <a href="{{ url_for('home') }}" class="nav-brand">
+        <img src="{{ url_for('static', filename='images/background.jpeg') }}" alt="Bloodline Connect Logo">
+        <span>Bloodline Connect</span>
+      </a>
 
-    <ul class="nav-links">
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <span>Menu</span>
+      </button>
+    </div>
+
+    <ul class="nav-links" id="nav-links">
+      {% if g.user %}
       <li class="nav-item">
-        <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+        <a href="{{ url_for('home') }}" class="{% if ep == 'home' %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
           Dashboard
         </a>
       </li>
 
-      {% if g.user and g.user.role == 'admin' %}
+      {% if g.user.role == 'admin' %}
       <li class="nav-item">
-        <a href="{{ url_for('admin_list') }}" class="{% if 'admin' in request.endpoint %}active{% endif %}">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <a href="{{ url_for('admin_list') }}" class="{% if 'admin' in ep %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
           Admins
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('donor_list') }}" class="{% if 'donor' in ep %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          Donors
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('request_list') }}" class="{% if 'request' in ep %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M2 12h20"></path></svg>
+          Requests
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('donation_list') }}" class="{% if 'donation' in ep %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          Donations
         </a>
       </li>
       {% endif %}
 
       <li class="nav-item">
-        <a href="{{ url_for('donor_list') }}" class="{% if 'donor' in request.endpoint %}active{% endif %}">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-          Donors
+        <a href="{{ url_for('profile') }}" class="{% if ep == 'profile' %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          My Profile
         </a>
       </li>
-      <li class="nav-item">
-        <a href="{{ url_for('request_list') }}" class="{% if 'request' in request.endpoint %}active{% endif %}">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"></path></svg>
-          Requests
-        </a>
+      <li class="nav-item nav-user-group">
+        <span class="nav-user-pill">
+          {{ g.user.name }} ({{ g.user.role|capitalize }})
+        </span>
+        <form action="{{ url_for('logout') }}" method="POST" class="logout-form">{{ csrf_field() }}<button type="submit" class="logout-button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          Logout
+        </button></form>
       </li>
-      <li class="nav-item">
-        <a href="{{ url_for('donation_list') }}" class="{% if 'donation' in request.endpoint %}active{% endif %}">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-          Donations
-        </a>
-      </li>
-
-      {% if g.user %}
-        <li class="nav-item">
-          <a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            My Profile
-          </a>
-        </li>
-        <li class="nav-item" style="margin-left: 12px; display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 0.85rem; padding: 4px 10px; background: rgba(255,255,255,0.08); border-radius: 20px; border: 1px solid var(--glass-border); color: var(--accent);">
-            👤 {{ g.user.name }} ({{ g.user.role|capitalize }})
-          </span>
-          <a href="{{ url_for('logout') }}" style="color: var(--danger); background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger);">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-            Logout
-          </a>
-        </li>
       {% else %}
-        <li class="nav-item" style="margin-left: 12px;">
-          <a href="{{ url_for('login') }}" class="{% if request.endpoint == 'login' %}active{% endif %}" style="background: var(--primary); color: #fff;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
-            Login / Register
-          </a>
-        </li>
+      <li class="nav-item">
+        <a href="{{ url_for('login') }}" class="{% if ep == 'login' %}active{% endif %}">Sign In</a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('register') }}" class="{% if ep == 'register' %}active{% endif %}">Donor Register</a>
+      </li>
       {% endif %}
     </ul>
   </nav>
@@ -86,11 +96,12 @@
   <!-- Flash Messages Toast System -->
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      <div class="toast-container">
+      <div class="toast-container" role="status" aria-live="polite">
         {% for category, message in messages %}
           <div class="toast {{ category }}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
             <span>{{ message }}</span>
+            <button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button>
           </div>
         {% endfor %}
       </div>
@@ -98,15 +109,49 @@
   {% endwith %}
 
   <!-- Main View Content -->
-  <main class="main-content">
+  <main class="main-content" id="main">
     {% block content %}{% endblock %}
   </main>
 
   <!-- Footer -->
   <footer class="footer">
-    <p>&copy; 2026 <strong>Bloodline Connect</strong> — Blood Donation Management System with Access Control.</p>
+    <p>&copy; 2026 <strong>Bloodline Connect</strong> — Local Donor &amp; Request Coordination Prototype.</p>
   </footer>
 
-  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script>
+    (function () {
+      var navbar = document.getElementById('navbar');
+      var toggle = document.getElementById('nav-toggle');
+      if (navbar && toggle) {
+        toggle.addEventListener('click', function () {
+          var isOpen = navbar.classList.toggle('is-open');
+          toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && navbar.classList.contains('is-open')) {
+            navbar.classList.remove('is-open');
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.focus();
+          }
+        });
+      }
+
+      var toasts = document.querySelectorAll('.toast');
+      toasts.forEach(function (toast) {
+        var btn = toast.querySelector('.toast-close');
+        if (btn) {
+          btn.addEventListener('click', function () {
+            toast.remove();
+          });
+        }
+        setTimeout(function () {
+          if (toast.parentNode) {
+            toast.remove();
+          }
+        }, 6500);
+      });
+    })();
+  </script>
+
 </body>
 </html>

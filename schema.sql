@@ -11,11 +11,11 @@ CREATE TABLE IF NOT EXISTS admin (
   admin_id   VARCHAR(20)  NOT NULL PRIMARY KEY,
   name       VARCHAR(100) NOT NULL,
   username   VARCHAR(50)  NOT NULL UNIQUE,
-  email      VARCHAR(100) NULL,
   password   VARCHAR(255) NOT NULL,
   phone_no   VARCHAR(10)  NOT NULL,
   manages    VARCHAR(50)  NOT NULL,
-  handles    VARCHAR(50)  NOT NULL
+  handles    VARCHAR(50)  NOT NULL,
+  email      VARCHAR(100) NULL
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------
@@ -28,10 +28,10 @@ CREATE TABLE IF NOT EXISTS donor (
   age                 INT          NOT NULL,
   gender              VARCHAR(10)  NOT NULL,
   blood_group         VARCHAR(5)   NOT NULL,
-  phone_no            VARCHAR(10)  NOT NULL,
+  phone_no            VARCHAR(10)  NOT NULL UNIQUE,
   city                VARCHAR(50)  NOT NULL,
   last_donation_date  DATE         NULL,
-  availability        VARCHAR(15)  NOT NULL,
+  availability        VARCHAR(15)  NOT NULL DEFAULT 'available',
   password            VARCHAR(255) NULL,
   admin_id            VARCHAR(20)  NOT NULL,
   CONSTRAINT fk_donor_admin
