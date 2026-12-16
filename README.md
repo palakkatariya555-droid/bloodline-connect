@@ -45,3 +45,36 @@ python -m unittest discover -s tests -v
 ```
 
 The tests use a temporary database and do not read or alter the original archive.
+
+## Host for free on PythonAnywhere (demo / presentation)
+
+GitHub Pages only serves static sites and cannot run Flask or SQLite. To host this app publicly for free from your GitHub repository:
+
+1. Create a free Beginner account on [PythonAnywhere](https://www.pythonanywhere.com/) and open a **Bash** console.
+2. Clone your repository and create a virtual environment:
+   ```bash
+   git clone https://github.com/palakkatariya555-droid/bloodline-connect.git
+   cd bloodline-connect
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements.txt
+   ```
+3. In the **Web** tab, click **Add a new web app** → **Manual configuration** → **Python 3.12** (or matching version).
+4. Set **Source code** to `/home/<your-username>/bloodline-connect` and **Virtualenv** to `/home/<your-username>/bloodline-connect/.venv`.
+5. Open the **WSGI configuration file** and replace its contents with:
+   ```python
+   import os
+   import sys
+
+   path = "/home/<your-username>/bloodline-connect"
+   if path not in sys.path:
+       sys.path.insert(0, path)
+
+   os.environ["BLOODLINE_SECRET_KEY"] = "replace-with-a-long-random-secret"
+   os.environ["COOKIE_SECURE"] = "1"
+   # Optional: auto-seed dummy data if the database is empty (for presentation only)
+   os.environ["BLOODLINE_DEMO_DATA"] = "1"
+
+   from wsgi import application
+   ```
+6. Enable **Force HTTPS** under the Web tab's Security section, then click **Reload**.
+7. Open `https://<your-username>.pythonanywhere.com/`. Only use dummy records on a public demo instance.
