@@ -500,6 +500,21 @@ class BloodlineSmokeTests(unittest.TestCase):
         self.assertEqual(res.status_code, 404)
         self.assertIn("Page Not Found", res.get_data(as_text=True))
 
+    def test_login_page_never_exposes_demo_credentials(self):
+        self.ensure_admin()
+        prev = os.environ.get("BLOODLINE_DEMO_DATA")
+        os.environ["BLOODLINE_DEMO_DATA"] = "1"
+        try:
+            html = self.client.get("/login").get_data(as_text=True)
+            self.assertNotIn("admin123", html)
+            self.assertNotIn("donor123", html)
+            self.assertNotIn("Demo Mode Credentials", html)
+        finally:
+            if prev is None:
+                os.environ.pop("BLOODLINE_DEMO_DATA", None)
+            else:
+                os.environ["BLOODLINE_DEMO_DATA"] = prev
+
 
 if __name__ == "__main__":
     unittest.main()

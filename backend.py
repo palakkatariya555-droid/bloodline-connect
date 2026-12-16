@@ -426,7 +426,7 @@ def login():
 
         if not username or not password:
             flash("Enter both username/phone number and password.", "error")
-            return render_template("login.html", demo_mode=is_demo_mode(), username=username)
+            return render_template("login.html", username=username)
 
         # Check Admin users
         admin = Admin.query.filter_by(username=username).first()
@@ -457,9 +457,9 @@ def login():
             return redirect(url_for("home"))
 
         flash("Invalid username/phone number or password.", "error")
-        return render_template("login.html", demo_mode=is_demo_mode(), username=username)
+        return render_template("login.html", username=username)
 
-    return render_template("login.html", demo_mode=is_demo_mode(), username="")
+    return render_template("login.html", username="")
 
 
 @backend.route("/register", methods=["GET", "POST"])

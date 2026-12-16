@@ -14,7 +14,7 @@
     <form action="{{ url_for('login', next=request.args.get('next')) if request.args.get('next') else url_for('login') }}" method="POST" class="styled-form">{{ csrf_field() }}
       <div class="field-group">
         <label for="username">Username or Phone Number</label>
-        <input type="text" id="username" name="username" value="{{ username or '' }}" placeholder="e.g. admin or 9812345678" required autofocus>
+        <input type="text" id="username" name="username" value="{{ username or '' }}" placeholder="Enter username or 10-digit phone" required autofocus>
         <span class="hint">Admins enter username; Donors enter registered 10-digit phone number.</span>
       </div>
 
@@ -36,14 +36,6 @@
         Don't have an account yet?
         <a href="{{ url_for('register') }}">Register as a Donor</a>
       </div>
-
-      {% if demo_mode %}
-      <div class="info-banner">
-        <strong>Demo Mode Credentials (Test Database Only):</strong><br>
-        Admin Username: <code>admin</code> | Password: <code>admin123</code><br>
-        Donor Phone: <code>9812345678</code> | Password: <code>donor123</code>
-      </div>
-      {% endif %}
     </form>
   </div>
 </div>
